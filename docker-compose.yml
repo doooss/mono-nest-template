@@ -1,0 +1,24 @@
+# 로컬 개발용 선택 인프라 — `pnpm infra:up` / `pnpm infra:down`. 앱은 env 를 설정했을 때만 연결한다 (apps/api/.env.example).
+# 루프백(127.0.0.1)에만 열어 둔다 — ExtendDB dev 이미지는 공개 예시 자격 증명으로 누구나 접근 가능.
+services:
+  redis:
+    # ElastiCache(Redis OSS · Valkey) 와 같은 프로토콜. 로컬은 단일 노드 · TLS 없음
+    image: redis:8-alpine
+    ports:
+      - '127.0.0.1:6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  extenddb:
+    # AWS ExtendDB — DynamoDB 호환 API (dev 이미지 = SQLite 백엔드, HTTP, region us-east-1)
+    image: extenddb/extenddb-dev:1.0.0
+    ports:
+      - '127.0.0.1:18080:18080'
+    volumes:
+      - extenddb-data:/var/lib/extenddb
+
+volumes:
+  extenddb-data:

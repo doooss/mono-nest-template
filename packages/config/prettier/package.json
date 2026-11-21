@@ -1,0 +1,10 @@
+{
+  "name": "@repo/prettier-config",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "index.json",
+  "files": [
+    "index.json"
+  ]
+}

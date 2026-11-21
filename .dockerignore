@@ -1,0 +1,17 @@
+**/node_modules
+apps/*/dist
+packages/*/dist
+**/.turbo
+apps/*/coverage
+packages/*/coverage
+**/*.tsbuildinfo
+**/*.sqlite
+**/*.log
+.git
+.github
+.claude
+agent-work
+docs
+**/.env
+**/.env.*
+!**/.env.example

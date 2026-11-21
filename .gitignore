@@ -1,0 +1,62 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# build / cache (앱 / 패키지 루트 기준 — src 안 같은 이름 폴더는 추적)
+apps/*/dist/
+packages/*/dist/
+/build
+apps/*/build/
+.turbo
+*.tsbuildinfo
+/coverage/
+apps/*/coverage/
+packages/*/coverage/
+.nyc_output
+
+# logs (루트 / 앱 루트만 — src 안 logs 모듈은 추적)
+/logs/
+apps/*/logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+
+# IDE
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# env — keys only in .env.example
+.env
+.env.*
+!.env.example
+
+# temp
+.temp
+.tmp
+
+# runtime data / sqlite
+/pids/
+apps/*/pids/
+*.pid
+*.pid.lock
+*.seed
+*.sqlite
+*.sqlite-journal
+/data/
+apps/*/data/
+
+# diagnostic reports
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
+  "globalEnv": [
+    "NODE_ENV",
+    "PORT",
+    "CI",
+    "SERVICE_NAME",
+    "ALLOWED_ORIGINS",
+    "DB_DATABASE",
+    "DB_SYNCHRONIZE",
+    "SWAGGER_USER",
+    "SWAGGER_PASSWORD",
+    "AI_DEFAULT_PROVIDER",
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "GOOGLE_GENERATIVE_AI_API_KEY",
+    "AI_ANTHROPIC_MODEL",
+    "AI_ANTHROPIC_FAST_MODEL",
+    "AI_OPENAI_MODEL",
+    "AI_GEMINI_MODEL",
+    "REDIS_URL",
+    "REDIS_CLUSTER",
+    "REDIS_PASSWORD",
+    "DYNAMODB_ENABLED",
+    "AWS_REGION",
+    "DYNAMODB_ENDPOINT",
+    "REDIS_TEST_URL",
+    "REDIS_TEST_CLUSTER"
+  ],
+  "globalPassThroughEnv": [
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+    "AWS_PROFILE"
+  ],
+  "tasks": {
+    "clean": {
+      "cache": false
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
+    "lint": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/config/**"]
+    },
+    "lint:fix": {
+      "cache": false
+    },
+    "check-types": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"]
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": ["^build"]
+    }
+  }
+}

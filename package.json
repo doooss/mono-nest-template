@@ -1,0 +1,37 @@
+{
+  "name": "nestjs-template",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=api",
+    "start:api": "pnpm --filter api start:prod",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "format": "prettier --write \"**/*.{ts,js,mjs,cjs,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,js,mjs,cjs,json}\"",
+    "clean": "turbo run clean && rm -rf .turbo node_modules/.cache",
+    "docker:build": "docker build -f docker/api.Dockerfile -t api:local .",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "task:new": "node scripts/agent-work.mjs new",
+    "task:status": "node scripts/agent-work.mjs status",
+    "adr:new": "node scripts/agent-work.mjs adr",
+    "ship:check": "node scripts/agent-work.mjs check"
+  },
+  "devDependencies": {
+    "@repo/prettier-config": "workspace:*",
+    "prettier": "^3.7.4",
+    "turbo": "^2.10.11",
+    "typescript": "6.0.3"
+  },
+  "prettier": "@repo/prettier-config",
+  "packageManager": "pnpm@11.5.2",
+  "engines": {
+    "node": ">=22.17"
+  }
+}

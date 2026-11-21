@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+apps/*/dist
+packages/*/dist
+apps/*/coverage
+packages/*/coverage
+**/.turbo
+**/node_modules
