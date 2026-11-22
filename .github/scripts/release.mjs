@@ -10,7 +10,7 @@
 //   stable --bump <patch|minor|major>       최신 canary → prod 버전 (+ main 핫픽스 역머지 검증)
 //          [--base <ref>] [--main <ref>]
 //   hotfix                                  main HEAD → patch 핫픽스 버전 + canary 재배치 계획
-//   set-version <X.Y.Z>                     apps/*/package.json#version 기록 (앱 전체 동일 버전)
+//   set-version <X.Y.Z>                     apps/*/package.json#version 기록 (앱 전체 동일 버전, 단독 앱 레포는 루트 package.json)
 
 import { execFileSync } from 'node:child_process';
 import {
@@ -506,8 +506,9 @@ function cmdHotfix() {
 }
 
 // 모노레포 앱 전체(apps/*/package.json)에 같은 버전 기록 — 앱은 같은 태그로 함께 릴리스된다.
-export function appPackageFiles(root = 'apps') {
-  if (!existsSync(root)) return [];
+// apps/ 가 없는 단독 앱 레포 = 루트 package.json 하나.
+export function appPackageFiles(root = 'apps', rootPackage = 'package.json') {
+  if (!existsSync(root)) return existsSync(rootPackage) ? [rootPackage] : [];
   return readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => join(root, d.name, 'package.json'))
@@ -520,7 +521,8 @@ function cmdSetVersion(args) {
   if (!/^\d+\.\d+\.\d+$/.test(version ?? ''))
     throw new Error(`invalid version: ${version}`);
   const files = appPackageFiles();
-  if (files.length === 0) throw new Error('apps/*/package.json 없음');
+  if (files.length === 0)
+    throw new Error('apps/*/package.json 또는 루트 package.json 없음');
   for (const file of files) {
     const { name, ...rest } = JSON.parse(readFileSync(file, 'utf8'));
     delete rest.version;

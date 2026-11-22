@@ -38,6 +38,7 @@ describe('paths', () => {
     assert.ok(!isCodePath('packages/config/eslint/next.mjs'));
     assert.ok(!isCodePath('docs/specs/modules/x.md'));
     assert.ok(!isCodePath('apps/api/src/modules/otel/README.md'));
+    assert.ok(isCodePath('src/app/index.tsx')); // 단독 앱 레포
     assert.ok(isTestPath('apps/api/src/x.service.spec.ts'));
     assert.ok(isTestPath('apps/api/test/app.e2e-spec.ts'));
     assert.ok(isTestPath('apps/web/src/app/__tests__/page.test.tsx'));
@@ -460,6 +461,11 @@ describe('review round 2 regressions', () => {
       'apps/api/tsconfig.build.json',
       'apps/mobile/eas.json',
       'apps/mobile/app.config.ts',
+      'eas.json',
+      'app.config.ts',
+      'assets/icon.png',
+      'tsconfig.json',
+      'metro.config.js',
     ]) {
       const r = auditCommit(c('ci: bump node'), [M(path)], view);
       assert.ok(
@@ -467,14 +473,19 @@ describe('review round 2 regressions', () => {
         path,
       );
     }
-    assert.deepEqual(
-      auditCommit(
-        c('ci: tweak workflow'),
-        [M('.github/workflows/ci.yml')],
-        view,
-      ).errors,
-      [],
-    );
+    // 워크플로우 · 루트 도구(agent-work 스크립트 · lint · 스크린샷 설정)는 배포 산출물 아님
+    for (const path of [
+      '.github/workflows/ci.yml',
+      'scripts/agent-work.mjs',
+      'eslint.config.mjs',
+      'playwright.config.ts',
+    ]) {
+      assert.deepEqual(
+        auditCommit(c('ci: tweak tooling'), [M(path)], view).errors,
+        [],
+        path,
+      );
+    }
     // 삭제도 배포 산출물 변경 · src 안 README 는 아님
     assert.equal(
       auditCommit(

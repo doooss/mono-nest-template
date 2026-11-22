@@ -1,7 +1,7 @@
 // node --test .github/scripts/
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -19,6 +19,7 @@ import {
   isNonDeployOnly,
   mainOnlyCommits,
   alreadyReleasedIn,
+  appPackageFiles,
 } from './release.mjs';
 
 describe('parseTag', () => {
@@ -275,5 +276,20 @@ describe('alreadyReleasedIn (prod release rerun)', () => {
       alreadyReleasedIn('v0.1.1-canary.1', [], () => true),
       null,
     );
+  });
+});
+
+describe('appPackageFiles', () => {
+  it('writes every apps/* package in a monorepo, the root package in a single-app repo', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'release-apps-'));
+    const root = join(dir, 'package.json');
+    writeFileSync(root, '{}');
+    assert.deepEqual(appPackageFiles(join(dir, 'apps'), root), [root]);
+    mkdirSync(join(dir, 'apps', 'web'), { recursive: true });
+    writeFileSync(join(dir, 'apps', 'web', 'package.json'), '{}');
+    assert.deepEqual(appPackageFiles(join(dir, 'apps'), root), [
+      join(dir, 'apps', 'web', 'package.json'),
+    ]);
+    rmSync(dir, { recursive: true, force: true });
   });
 });

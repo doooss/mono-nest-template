@@ -32,7 +32,8 @@ import {
   validateShipTask,
 } from './ship-gate.mjs';
 
-const RELEASE_FILE_RE = /^apps\/[^/]+\/package\.json$/;
+// 모노레포 = apps/*/package.json, 단독 앱 레포 = 루트 package.json
+const RELEASE_FILE_RE = /^(apps\/[^/]+\/)?package\.json$/;
 // `git revert` / GitHub Revert 버튼 기본 subject (revert 의 revert = `Reapply "…"`, git ≥ 2.43).
 // squash 머지하면 GitHub 이 ` (#13)` 을 붙인다.
 const GIT_REVERT_RE = /^(Revert|Reapply) ".+"( \(#\d+\))?$/;
@@ -56,9 +57,9 @@ const ZERO_SHA = /^0+$/;
 
 // ─── pure ───────────────────────────────────────────────────
 
-// src 아래 코드 (src 안 README 같은 문서 제외)
+// src 아래 코드 (src 안 README 같은 문서 제외) — 모노레포 apps / packages, 단독 레포 루트 src
 export function isCodePath(path) {
-  return /^(apps|packages)\/.+\/src\//.test(path) && !/\.md$/i.test(path);
+  return /^((apps|packages)\/.+\/)?src\//.test(path) && !/\.md$/i.test(path);
 }
 
 // 배포 산출물에 영향을 주는 경로 — 코드 + 이미지 / 의존성 / 빌드 설정 / 정적 파일
@@ -74,6 +75,10 @@ export function isDeployPath(path) {
     ) ||
     /^apps\/[^/]+\/[^/]+\.config\.[cm]?[jt]s$/.test(path) ||
     /^apps\/[^/]+\/(public|scripts|assets)\//.test(path) ||
+    // 단독 앱 레포 루트 — 번들 · 앱 설정만 (eslint · playwright 설정, scripts/ 도구는 제외)
+    /^(app|metro|babel)\.config\.[cm]?[jt]s$/.test(path) ||
+    /^(app|eas|tsconfig)\.json$/.test(path) ||
+    /^(public|assets)\//.test(path) ||
     /^packages\/config\//.test(path)
   );
 }
