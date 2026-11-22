@@ -13,11 +13,11 @@ import { aiModuleOptions } from './ai/ai.config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { EnvConfig, validate } from './config/env.validation';
-import { DatabaseModule } from './database/database.module';
+import { DatabaseModule } from './database/database.module'; // DB 블록
 import { DynamoDbModule } from './infra/dynamodb/dynamodb.module';
 import { RedisModule } from './infra/redis/redis.module';
 import { HealthModule } from './modules/health/health.module';
-import { OtelModule } from './modules/otel/otel.module';
+import { OtelModule } from './modules/otel/otel.module'; // DB 블록
 
 @Module({
   imports: [
@@ -38,7 +38,13 @@ import { OtelModule } from './modules/otel/otel.module';
         limit: 100,
       },
     ]),
+    // ── DB 블록 (MikroORM · SQLite) ──────────────────────────────────────────
+    // DB 를 안 쓰면 아래 두 줄 + 위 `// DB 블록` import 두 줄을 주석 처리 → ORM 설정 · 스키마 동기화를 타지 않는다.
+    // health 는 DB 지표를 자동으로 뺀다. DB_DATABASE · DB_SYNCHRONIZE 는 env 검증만 되고 쓰이지 않는다.
+    // e2e 도 함께 — `DB 블록` 으로 grep: otel-log e2e 삭제 · health / infra e2e 의 database 단언 제거.
     DatabaseModule,
+    OtelModule, // 요청 로그를 otel_logs 테이블에 저장 → DB 필요
+    // ────────────────────────────────────────────────────────────────────────
     // 선택 인프라 — env 가 있을 때만 로드 (없으면 템플릿은 SQLite 만으로 부팅)
     ConditionalModule.registerWhen(RedisModule, (env) => !!env.REDIS_URL),
     ConditionalModule.registerWhen(DynamoDbModule, (env) =>
@@ -67,7 +73,6 @@ import { OtelModule } from './modules/otel/otel.module';
           AI_GEMINI_MODEL: config.get('AI_GEMINI_MODEL', { infer: true }),
         }),
     }),
-    OtelModule,
   ],
   controllers: [AppController],
   providers: [

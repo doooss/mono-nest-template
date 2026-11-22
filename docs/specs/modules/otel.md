@@ -3,12 +3,12 @@ entity: module
 name: otel
 code: [apps/api/src/modules/otel]
 updated: 2026-11-21
-refs: 261121_001_monorepo-bootstrap
+refs: 261121_005_db-optional
 ---
 
 # otel
 
-> 요청 단위 trace 로그(OpenTelemetry 호환 id)를 DB 테이블 `otel_logs` 에 버퍼링 저장하고 조회 API 를 제공한다.
+> 요청 단위 trace 로그(OpenTelemetry 호환 id)를 DB 테이블 `otel_logs` 에 버퍼링 저장하고 조회 API 를 제공한다. `app.module.ts` DB 블록 소속 — DB 를 끄면 함께 빠지고 아래 라우트는 404.
 
 ## 표면 (API)
 

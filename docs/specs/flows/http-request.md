@@ -3,7 +3,7 @@ entity: flow
 name: http-request
 code: [apps/api/src/app.setup.ts, apps/api/src/app.module.ts, packages/nestjs-common/src]
 updated: 2026-11-21
-refs: 261121_001_monorepo-bootstrap
+refs: 261121_005_db-optional
 ---
 
 # HTTP 요청 처리

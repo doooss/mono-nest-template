@@ -12,3 +12,4 @@
 | [0006](0006-mikro-orm.md) | ORM = MikroORM 7 | Accepted | 2026-11-21 |
 | [0007](0007-nestjs-ai.md) | AI = `@nestjs/ai` + Anthropic · OpenAI · Gemini | Accepted | 2026-11-21 |
 | [0008](0008-optional-redis-dynamodb.md) | 선택 인프라: Redis(ElastiCache) · DynamoDB(로컬 ExtendDB) | Accepted | 2026-11-21 |
+| [0009](0009-db-off-by-comment.md) | DB 끄기 = 루트 모듈 주석 처리 | Accepted | 2026-11-21 |

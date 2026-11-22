@@ -3,7 +3,7 @@ entity: module
 name: app
 code: [apps/api/src/app.controller.ts, apps/api/src/app.service.ts, apps/api/src/app.module.ts]
 updated: 2026-11-21
-refs: 261121_001_monorepo-bootstrap
+refs: 261121_005_db-optional
 ---
 
 # app (루트 모듈 · 예시 엔드포인트)
@@ -28,11 +28,13 @@ refs: 261121_001_monorepo-bootstrap
 `AppModule` 구성 (요청 처리 순서는 [flows/http-request.md](../flows/http-request.md)):
 
 1. `ConfigModule` (global) — `.env.<NODE_ENV>` 로드 + zod 검증 (`config/env.validation.ts`). 실패 시 부팅 중단.
-2. `DatabaseModule` (`database/database.module.ts`) — MikroORM SQLite `DB_DATABASE`, 엔티티 = 각 모듈 `forFeature` (autoLoadEntities), 요청마다 EntityManager fork. `DB_SYNCHRONIZE` 면 부팅 시 `schema.update({ safe: true })` (기본: production 외 true, Docker 이미지 true).
+2. **DB 블록** (기본 on) — `DatabaseModule` (`database/database.module.ts`): MikroORM SQLite `DB_DATABASE`, 엔티티 = 각 모듈 `forFeature` (autoLoadEntities), 요청마다 EntityManager fork. `DB_SYNCHRONIZE` 면 부팅 시 `schema.update({ safe: true })` (기본: production 외 true, Docker 이미지 true). + `OtelModule` (`otel_logs` 테이블 — DB 필요).
    `AiModule` (global) — `AiService` 모델 구성 ([ai](ai.md)).
 3. `CacheModule` (in-memory Keyv, global, 기본 ttl 5s) · `ThrottlerModule` (등록만).
-4. `HealthModule` · `OtelModule`.
+4. `HealthModule` · 선택 인프라 `RedisModule` · `DynamoDbModule` (env 가 있을 때만, [redis](redis.md) · [dynamodb](dynamodb.md)).
 5. 전역: `RequestIdMiddleware` (모든 라우트) · `RequestIdCacheInterceptor` (APP_INTERCEPTOR).
+
+DB 를 쓰지 않으면 DB 블록 (`// DB 블록` 표시 import 2줄 + imports 2줄)을 주석 처리한다 ([ADR-0009](../../adr/0009-db-off-by-comment.md)). 함께 `DB 블록` 표시가 붙은 e2e 를 정리한다 — otel-log e2e 삭제, health · infra e2e 의 `database` 단언 제거.
 
 ## 규칙 · 불변조건
 
@@ -40,6 +42,7 @@ refs: 261121_001_monorepo-bootstrap
 - **R2** — 스키마 맞춤 = `DB_SYNCHRONIZE` (`true|false|1|0`), 미설정 시 `NODE_ENV !== 'production'`. safe 모드 — 테이블 · 컬럼 삭제 없음 (엔티티에서 지운 컬럼은 DB 에 남는다).
 - **R3** — 로그 레벨: production = error · warn · log / qa = + debug · verbose / 그 외 Nest 기본.
 - **R4** — env 값이 빈 문자열(`PORT=`)이면 미설정으로 보고 기본값 적용.
+- **R5** — WHEN DB 블록을 끔 THEN MikroORM 초기화 · 스키마 동기화 · SQLite 파일 생성 없음, `/v1/otel/*` · `/v1/examples/otel/*` 404, health 는 `database` 지표 없이 판정. `DB_DATABASE` · `DB_SYNCHRONIZE` 는 env 검증만 되고 쓰이지 않는다 (`DB_SYNCHRONIZE=yes` 는 여전히 부팅 실패).
 
 ## 예외 케이스
 
@@ -48,6 +51,8 @@ refs: 261121_001_monorepo-bootstrap
 | production + `ALLOWED_ORIGINS` 없음 · dev / qa / production + 기본 Swagger 비밀번호 | exit 1, `Invalid environment variables` + 필드별 사유 | `env.validation.spec.ts` |
 | `PORT=` (빈 값) | 3000 으로 기동 | `env.validation.spec.ts › treats empty strings as unset` |
 | `DB_SYNCHRONIZE=yes` | 부팅 실패 (true/false/1/0 만) | `env.validation.spec.ts` |
+| DB 블록 끔 | 부팅 · `/v1` 200 · `/v1/health` 200 (`details: {}`) · SQLite 파일 없음 · 안내대로 e2e 정리 시 check-types · lint · e2e green | 실측 (DB 블록 주석 처리 후 `node dist/main.js` · `pnpm test:e2e`) |
+| DB 블록 중 `DatabaseModule` 만 끔 | 부팅 실패 (`OtelModule` `forFeature` 가 MikroORM 요구) | DB 블록 단위로 끈다 |
 | 정의 안 된 query 필드 | 400 (`forbidNonWhitelisted`) | `app.setup.ts` ValidationPipe |
 | `pagination-example?limit=abc` · `limit=101` · `page=0` | 400, `systemMessage` = 위반 메시지 배열 | e2e `defaults pagination and rejects invalid…` |
 | `/v1/data` (반환값에 `data` 속성) | `{ data: { data: { version } } }` — 변형 없이 감쌈 | e2e `keeps a returned object…` |

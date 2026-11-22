@@ -20,7 +20,7 @@ describe('Health (e2e)', () => {
       .expect(200);
     expect(res.body.data).toMatchObject({
       status: 'ok',
-      details: { database: { status: 'up' } },
+      details: { database: { status: 'up' } }, // DB 블록 — DB 를 끄면 제거
     });
   });
 });

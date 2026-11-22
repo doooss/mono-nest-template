@@ -64,7 +64,7 @@ describe('Optional infra (e2e)', () => {
       .get('/v1/health')
       .expect(200);
     expect(res.body.data.details).toMatchObject({
-      database: { status: 'up' },
+      database: { status: 'up' }, // DB 블록 — DB 를 끄면 제거
       dynamodb: { status: 'up' },
       ...(redisUrl && { redis: { status: 'up' } }),
     });

@@ -92,3 +92,4 @@ CI 가 커밋마다 감사하고 Actions Summary 에 표로 남긴다. 릴리스
 
 `apps/api/.env.example` 참고. production 은 `ALLOWED_ORIGINS` 필수 (`*` 불가), 배포 환경(dev · qa · production)은 `SWAGGER_PASSWORD` 기본값 교체 필수 — 아니면 부팅 실패. 새 env 는 `turbo.json` `globalEnv` 에도 추가 (turbo strict env).
 DB 는 SQLite 파일(`DB_DATABASE`, 앱 디렉터리 기준), 스키마 동기화 `DB_SYNCHRONIZE` (기본 production 외 on, Docker 이미지 on — migration 없음). production 은 synchronize 기본 off 라 migration 이 생기기 전까지는 `DB_SYNCHRONIZE=true` 로 띄운다. `DB_SYNCHRONIZE` = 부팅 시 MikroORM `schema.update({ safe: true })` (테이블 · 컬럼을 지우지 않음). Postgres 전환 시 `@mikro-orm/postgresql` + `database/database.module.ts` + SQLite 전용 부분을 함께 바꾼다 ([otel 사양 — 알려진 한계](docs/specs/modules/otel.md#알려진-한계)).
+DB 를 안 쓰면 `apps/api/src/app.module.ts` 의 **DB 블록** (`DatabaseModule` · `OtelModule`) 을 주석 처리하고, `DB 블록` 표시가 붙은 e2e 를 정리한다 — ORM 설정을 아예 타지 않는다 ([app 사양](docs/specs/modules/app.md#흐름) · [ADR-0009](docs/adr/0009-db-off-by-comment.md)).

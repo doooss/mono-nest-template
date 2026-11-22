@@ -1,3 +1,4 @@
+// DB 블록 — OtelModule 은 DB 에 로그를 저장한다. DB 를 끄면 (app.module.ts) 이 파일을 삭제
 import { MikroORM } from '@mikro-orm/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';

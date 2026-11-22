@@ -3,7 +3,7 @@ entity: module
 name: ai
 code: [apps/api/src/ai, apps/api/src/app.module.ts]
 updated: 2026-11-21
-refs: 261121_001_monorepo-bootstrap
+refs: 261121_005_db-optional
 ---
 
 # ai
