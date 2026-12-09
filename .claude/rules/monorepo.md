@@ -1,6 +1,6 @@
 # Monorepo
 
-패키지를 넘나드는 수정 · 새 패키지 · 의존성 추가 시. pnpm 11 workspace + Turborepo.
+패키지를 넘나드는 수정 · 새 패키지 · 의존성 추가 시. pnpm 12 workspace + Turborepo.
 
 ## Layout
 
@@ -12,7 +12,7 @@ packages/
                              interceptors · middleware · paginate · ErrorCode (tsc → dist)
   types/                     @repo/types — Env · StandardResponse · ErrorResponse (tsc → dist)
   config/{typescript,eslint,prettier}
-docker/  docs/  agent-work/  scripts/
+docker/  docs/
 ```
 
 ## Import 방향
@@ -29,7 +29,7 @@ types ──► nestjs-common ──► apps/*        config/* ──► devDepe
 - `packages/*` 는 dist 로 빌드되어 소비된다. turbo `dependsOn: ["^build"]` 가 앞서 빌드 — 패키지 수정 후에는 turbo 경유로 실행 (`pnpm build`, `pnpm dev:api`). `nest` 단독 실행은 패키지를 다시 빌드하지 않는다.
 - 앱 작업 디렉터리 = `apps/api` — `.env.<NODE_ENV>` · SQLite 파일 · `public/` 기준.
 - turbo **strict env mode** — `turbo.json` `globalEnv` 에 없는 환경 변수는 태스크에 전달되지 않는다 (셸 / CI 로 넣어도 `undefined`).
-- pnpm 11 은 미승인 빌드 스크립트를 설치 오류로 처리 → `pnpm-workspace.yaml` `allowBuilds` 에 명시.
+- pnpm 12 는 미승인 빌드 스크립트를 설치 오류로 처리 → `pnpm-workspace.yaml` `allowBuilds` 에 명시. 의존성이 싣는 agent skill 링크는 `permissions.<pkg>.skills` 로 결정 (`ai` = 거부).
 - lockfile = 루트 `pnpm-lock.yaml` 하나. `npm` / `yarn` 쓰지 않는다.
 
 ## 명령
@@ -44,4 +44,4 @@ types ──► nestjs-common ──► apps/*        config/* ──► devDepe
 
 ## 새 패키지
 
-`packages/<name>/` · `name: "@repo/<name>"` · `private: true` · `@repo/typescript-config` 확장 · `src/index.ts` 공개 API · `build` / `check-types` / `lint` 스크립트 (turbo 자동 인식). 공개 API 사양 = `docs/specs/packages/<name>.md`.
+`packages/<name>/` · `name: "@repo/<name>"` · `private: true` · `@repo/typescript-config` 확장 · `src/index.ts` 공개 API · `build` / `check-types` / `lint` 스크립트 (turbo 자동 인식).

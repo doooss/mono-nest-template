@@ -10,7 +10,6 @@ packages/*/coverage
 .git
 .github
 .claude
-agent-work
 docs
 **/.env
 **/.env.*
