@@ -6,7 +6,7 @@
 
 | 영역 | 선택 |
 | --- | --- |
-| Runtime | Node 24 (engines ≥22.12) + pnpm 11 + Turborepo |
+| Runtime | Node 24 (engines ≥22.17) + pnpm 12 + Turborepo |
 | Framework | NestJS 12 (ESM 전용 — 앱은 CommonJS, `require(esm)` 로 로드) + Express |
 | DB | MikroORM 7 (`@mikro-orm/sqlite`, legacy 데코레이터 + reflect-metadata) — 기본 SQLite 파일 (`DB_DATABASE`), Postgres 전환 가능 |
 | AI | `@nestjs/ai` + Vercel AI SDK 7 — Anthropic · OpenAI · Gemini (`ai/ai.config.ts`) |
@@ -43,7 +43,7 @@ apps/api/src/modules/<feature>/
 - **에러**: service 는 throw. 비즈니스 에러 = `AppBaseError(ErrorCode, clientMessage, systemMessage, status)`, HTTP 표준 = `HttpException` 계열. 포맷은 `AllExceptionsFilter`.
 - **설정**: `ConfigService<EnvConfig>`. 새 env → [security.md](security.md).
 
-응답 / 에러 포맷 사양 → [docs/specs/README.md](../../docs/specs/README.md#공통-규약).
+응답 / 에러 포맷 = `@repo/types` `response.ts` 타입 + `StandardResponseInterceptor` · `AllExceptionsFilter` (`@repo/nestjs-common`), 계약은 `apps/api/test/*.e2e-spec.ts` 가 고정한다.
 
 ## MikroORM
 

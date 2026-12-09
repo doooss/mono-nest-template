@@ -3,7 +3,7 @@ packages:
   - "packages/*"
   - "packages/config/*"
 
-# pnpm 10+ blocks dependency build scripts by default. Allow native / prebuilt-binary
+# pnpm blocks dependency build scripts by default. Allow native / prebuilt-binary
 # deps that need them; deny telemetry-only postinstalls.
 allowBuilds:
   better-sqlite3: true
@@ -14,3 +14,9 @@ allowBuilds:
   # jest-haste-map watcher: prebuilt binary via optionalDependencies — fallback build 불필요
   "@parcel/watcher": false
   "@scarf/scarf": false
+
+# pnpm 12.11+ links agent skills shipped by direct deps into .claude/skills after approval.
+# Agent rules here come from pstack + .claude/rules — don't link dependency skills.
+permissions:
+  ai:
+    skills: false

@@ -1,7 +1,13 @@
 // node --test .github/scripts/
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -19,7 +25,8 @@ import {
   isNonDeployOnly,
   mainOnlyCommits,
   alreadyReleasedIn,
-  appPackageFiles,
+  appVersionFiles,
+  writeVersion,
 } from './release.mjs';
 
 describe('parseTag', () => {
@@ -108,6 +115,17 @@ describe('nextCanaryVersion', () => {
 });
 
 describe('parseCommit', () => {
+  it('classifies git revert subjects as revert (release notes · audit · PR title agree)', () => {
+    const c = parseCommit({
+      sha: 'a',
+      subject: 'Revert "feat: x" (#12)',
+      body: '',
+      author: 'x',
+    });
+    assert.equal(c.type, 'revert');
+    assert.equal(c.description, 'Revert "feat: x" (#12)');
+  });
+
   it('extracts type, scope and breaking marker', () => {
     const c = parseCommit({
       sha: 'a',
@@ -279,17 +297,44 @@ describe('alreadyReleasedIn (prod release rerun)', () => {
   });
 });
 
-describe('appPackageFiles', () => {
+describe('appVersionFiles', () => {
   it('writes every apps/* package in a monorepo, the root package in a single-app repo', () => {
     const dir = mkdtempSync(join(tmpdir(), 'release-apps-'));
-    const root = join(dir, 'package.json');
-    writeFileSync(root, '{}');
-    assert.deepEqual(appPackageFiles(join(dir, 'apps'), root), [root]);
+    writeFileSync(join(dir, 'package.json'), '{}');
+    assert.deepEqual(appVersionFiles(join(dir, 'apps'), dir), [
+      { kind: 'package', file: join(dir, 'package.json') },
+    ]);
     mkdirSync(join(dir, 'apps', 'web'), { recursive: true });
     writeFileSync(join(dir, 'apps', 'web', 'package.json'), '{}');
-    assert.deepEqual(appPackageFiles(join(dir, 'apps'), root), [
-      join(dir, 'apps', 'web', 'package.json'),
+    assert.deepEqual(appVersionFiles(join(dir, 'apps'), dir), [
+      { kind: 'package', file: join(dir, 'apps', 'web', 'package.json') },
     ]);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('records Python apps in VERSION next to pyproject.toml, never the pyproject itself', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'release-py-'));
+    mkdirSync(join(dir, 'apps', 'api'), { recursive: true });
+    mkdirSync(join(dir, 'apps', 'notes'), { recursive: true });
+    writeFileSync(join(dir, 'apps', 'api', 'pyproject.toml'), '[project]\n');
+    const targets = appVersionFiles(join(dir, 'apps'), dir);
+    assert.deepEqual(targets, [
+      { kind: 'version', file: join(dir, 'apps', 'api', 'VERSION') },
+    ]);
+    writeVersion(targets[0], '1.2.3');
+    assert.equal(readFileSync(targets[0].file, 'utf8'), '1.2.3\n');
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('puts version right after name in package.json', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'release-pkg-'));
+    const file = join(dir, 'package.json');
+    writeFileSync(file, '{"private":true,"name":"web","version":"0.0.0"}');
+    writeVersion({ kind: 'package', file }, '2.0.0');
+    assert.equal(
+      readFileSync(file, 'utf8'),
+      '{\n  "name": "web",\n  "version": "2.0.0",\n  "private": true\n}\n',
+    );
     rmSync(dir, { recursive: true, force: true });
   });
 });

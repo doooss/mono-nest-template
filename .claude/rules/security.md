@@ -15,7 +15,7 @@ env · 로그 · 인증 · 외부 SDK 를 다룰 때.
 
 ## AI
 
-- 키 = `ANTHROPIC_API_KEY` · `OPENAI_API_KEY` · `GOOGLE_GENERATIVE_AI_API_KEY` (env 스키마 · `globalEnv`). 코드 · 로그 · 사양에 값 금지.
+- 키 = `ANTHROPIC_API_KEY` · `OPENAI_API_KEY` · `GOOGLE_GENERATIVE_AI_API_KEY` (env 스키마 · `globalEnv`). 코드 · 로그 · 문서에 값 금지.
 - 사용자 입력을 프롬프트에 넣는 엔드포인트 = 인증 + rate limit + `maxOutputTokens` / `budget` 상한.
 
 ## 로그 (PII)
@@ -28,5 +28,5 @@ env · 로그 · 인증 · 외부 SDK 를 다룰 때.
 
 ## 금지
 
-- `.env*` (example 제외) 커밋. secret 값을 커밋 메시지 / task / 사양에 기록 (key 이름 · 위치만).
+- `.env*` (example 제외) 커밋. secret 값을 커밋 메시지 / PR / 문서에 기록 (key 이름 · 위치만).
 - URL 에 자격증명 하드코딩 · TLS 검증 끄기.
